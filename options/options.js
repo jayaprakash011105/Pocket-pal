@@ -94,7 +94,7 @@
       const key = input.dataset.xmas;
       if (key === 'enabled') {
         // the full Christmas theme replaces the lighter Snow theme
-        save({ settings: { christmas: { enabled: input.checked }, theme: input.checked ? 'christmas' : 'classic', seasonal: input.checked ? 'off' : 'auto' } });
+        save({ settings: { christmas: { enabled: input.checked }, ...(input.checked ? { f1: { enabled: false } } : {}), theme: input.checked ? 'christmas' : 'classic', seasonal: input.checked ? 'off' : 'auto' } });
       } else {
         xmasPatch({ [key]: input.checked });
       }
@@ -113,6 +113,38 @@
   document.querySelectorAll('[data-xmas-select]').forEach((select) => {
     select.addEventListener('change', () => xmasPatch({ [select.dataset.xmasSelect]: select.value }));
   });
+
+  // F1 theme controls: every [data-f1*] control writes settings.f1.<key>.
+  const f1Patch = (patch) => save({ settings: { f1: patch } });
+  document.querySelectorAll('[data-f1]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const key = input.dataset.f1;
+      if (key === 'enabled') {
+        // F1 and Christmas are separate environments: switching one on switches the other off
+        save({ settings: { f1: { enabled: input.checked }, ...(input.checked ? { christmas: { enabled: false } } : {}), theme: input.checked ? 'f1' : 'classic', seasonal: input.checked ? 'off' : 'auto' } });
+      } else {
+        f1Patch({ [key]: input.checked });
+      }
+    });
+  });
+  document.querySelectorAll('[data-f1-range]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const label = document.querySelector(`[data-f1-val="${input.dataset.f1Range}"]`);
+      if (label) label.textContent = `${Number(input.value).toFixed(2).replace(/\.?0+$/, '')}x`;
+    });
+    input.addEventListener('change', () => f1Patch({ [input.dataset.f1Range]: Number(input.value) }));
+  });
+  document.querySelectorAll('[data-f1-select]').forEach((select) => {
+    select.addEventListener('change', () => f1Patch({ [select.dataset.f1Select]: select.value }));
+  });
+  document.querySelectorAll('[data-f1-number]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const n = Math.min(99, Math.max(1, Math.round(Number(input.value) || 1)));
+      input.value = String(n);
+      f1Patch({ [input.dataset.f1Number]: n });
+    });
+  });
+  document.getElementById('f1-reset-best').addEventListener('click', () => f1Patch({ bestLap: 0 }));
 
   els.seasonal.addEventListener('change', () => save({ settings: { seasonal: els.seasonal.value, theme: 'custom' } }));
 
@@ -365,6 +397,16 @@
       if (label) label.textContent = Number(input.value).toFixed(2).replace(/\.?0+$/, '');
     });
     document.querySelectorAll('[data-xmas-select]').forEach((select) => { select.value = xmas[select.dataset.xmasSelect]; });
+    const f1 = state.settings.f1;
+    document.querySelectorAll('[data-f1]').forEach((input) => { input.checked = !!f1[input.dataset.f1]; });
+    document.querySelectorAll('[data-f1-range]').forEach((input) => {
+      input.value = f1[input.dataset.f1Range];
+      const label = document.querySelector(`[data-f1-val="${input.dataset.f1Range}"]`);
+      if (label) label.textContent = `${Number(input.value).toFixed(2).replace(/\.?0+$/, '')}x`;
+    });
+    document.querySelectorAll('[data-f1-select]').forEach((select) => { select.value = f1[select.dataset.f1Select]; });
+    document.querySelectorAll('[data-f1-number]').forEach((input) => { input.value = f1[input.dataset.f1Number]; });
+    document.getElementById('f1-best').textContent = f1.bestLap ? `Best: ${f1.bestLap.toFixed(1)} s` : 'No lap yet';
 
     renderCategoryChips();
     renderGallery();

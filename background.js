@@ -22,7 +22,12 @@ const READABLE_RESOURCES =new Set(['content/content.css', 'characters/manifest.j
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'open-options') {
-    chrome.runtime.openOptionsPage();
+    // an optional section (for example "f1") opens the options page on that section
+    if (/^[a-z0-9-]+$/.test(message.section || '')) {
+      chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html#${message.section}`) });
+    } else {
+      chrome.runtime.openOptionsPage();
+    }
     return false;
   }
   if (message?.type === 'get-resource') {

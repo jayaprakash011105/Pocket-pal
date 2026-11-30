@@ -97,11 +97,32 @@ body {
   justify-content: space-between;
 }
 
-.row select {
+.row select,
+.row input[type="number"] {
   padding: 8px;
   border-radius: 8px;
   border: 1px solid #e3e0ef;
   font-size: 13px;
+}
+
+.row input[type="number"] {
+  width: 90px;
+}
+
+.row .btn {
+  border: 1px solid #e3e0ef;
+  background: #fff;
+  color: #4a4560;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.row .btn:hover {
+  border-color: #b9a8ff;
+  color: #6b47f5;
 }
 
 .val {

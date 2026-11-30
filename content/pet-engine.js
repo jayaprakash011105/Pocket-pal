@@ -52,6 +52,7 @@
     function visibilityHandler() {
       running = !document.hidden;
       if (running) {
+        if (rafId) return; // a frame is already scheduled: never start a second loop
         lastTime = performance.now();
         loop();
       } else if (rafId) {

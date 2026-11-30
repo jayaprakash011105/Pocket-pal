@@ -35,6 +35,22 @@
       petInteractions: true, // pals chase, greet and nap together
       trail: 'sparkles', // 'sparkles' | 'bubbles' | 'hearts' | 'none' (behind floating pals)
       seasonal: 'auto', // 'auto' | 'off' | 'santa' (the Snow theme) | 'ghost' (Halloween)
+      // The F1 theme: a straight track along the bottom with an F1 car driving left and right.
+      f1: {
+        enabled: false,
+        livery: 'ember', // 'ember' | 'aurora' | 'papaya' | 'silver' | 'forest'
+        number: 7, // race number painted on the car (1 - 99)
+        size: 1, // car size 0.6 - 1.8
+        speed: 1, // 0.5 - 1.6
+        behavior: 'patrol', // 'patrol' (drives edge to edge) | 'follow' (chases your cursor)
+        trackStyle: 'classic', // 'classic' | 'night' | 'desert'
+        smoke: true, // tyre smoke
+        skidMarks: true, // marks left on the track
+        lapTimer: true, // lap time + best lap at the finish line
+        cheer: true, // the pal reacts to the car
+        pets: true, // show my pal(s) in the F1 theme (off = just the track and the car)
+        bestLap: 0, // seconds, 0 = none yet
+      },
       // The Christmas theme: a full winter environment with optional extras.
       christmas: {
         enabled: false,

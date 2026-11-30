@@ -61,6 +61,8 @@
         "content/christmas/snowman.js",
         "content/christmas/companions.js",
         "content/christmas/manager.js",
+        "content/f1/car-model.js",
+        "content/f1/manager.js",
         "content/minigames.js",
         "content/pet-engine.js",
         "content/content.js"
