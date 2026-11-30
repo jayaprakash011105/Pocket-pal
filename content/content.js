@@ -2,7 +2,7 @@
   if (window.__pocketPalInjected) return;
   window.__pocketPalInjected = true;
 
-  const { Utils, Storage, PetEngine, CharacterManager, Movement, Interactions, Perch, Minigames, Effects, Snowfall, Accessories, Christmas } = window.PocketPal;
+  const { Utils, Storage, PetEngine, CharacterManager, Movement, Interactions, Perch, Minigames, Effects, Snowfall, Accessories, Christmas, F1 } = window.PocketPal;
 
   if (Utils.isRestrictedUrl(location.href)) return;
 
@@ -16,6 +16,10 @@
   let ballGame = null;
   let snow = null;
   let xmas = null; // the Christmas theme manager while that theme is on
+  let f1 = null; // the F1 theme manager while that theme is on
+  // How far above the bottom of the window the pals' ground line sits: the F1 theme raises it
+  // so the pals stand on the kerb above the track instead of in front of the car.
+  let floorRaise = 0;
   let manifestCache = null;
   const pets = []; // pets[0] is the one picked in settings; the rest are companions
   let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
@@ -47,6 +51,7 @@
       xmas.dispose();
       xmas = null;
     }
+    disposeF1();
     if (engine) engine.dispose();
     engine = null;
     host.remove();
@@ -72,7 +77,8 @@
   // Halloween); the setting can also force one on or switch them off.
   const christmasOn = () => !!(state && state.settings.christmas && state.settings.christmas.enabled);
   // "Show my pals" in the Christmas settings: off leaves just the scenery.
-  const petsHidden = () => christmasOn() && state.settings.christmas.pets === false;
+  // "Show my pal" in the F1 settings works the same way.
+  const petsHidden = () => (christmasOn() && state.settings.christmas.pets === false) || (f1On() && state.settings.f1.pets === false);
 
   function currentSeason() {
     if (christmasOn()) return state.settings.christmas.hat === false ? 'none' : 'santa';
@@ -218,7 +224,7 @@
         scene: engine.scene,
         stage,
         getScale: () => state.settings.scale,
-        getBounds: () => ({ width: engine.width, height: engine.height }),
+        getBounds: () => ({ width: engine.width, height: engine.height - floorRaise }),
       });
     }
     if (ballGame.active) {
@@ -275,7 +281,7 @@
         id: `${def.id}-${index}`,
         name: def.name,
         x: Utils.randomRange(120, Math.max(121, window.innerWidth - 120)),
-        y: window.innerHeight - FOOT_OFFSET,
+        y: window.innerHeight - floorRaise - FOOT_OFFSET,
         personality: def.personality,
         floats: startStyle.floats,
         movementStyle: startStyle.style,
@@ -432,6 +438,7 @@
           engine.start(tick);
           rebuildCompanions();
           syncChristmas();
+          syncF1();
         };
         if (state.settings.rememberPosition) Storage.getPosition().then(startLoop);
         else startLoop(null);
@@ -458,6 +465,57 @@
       xmas = null;
     } else if (xmas) {
       xmas.applySettings();
+    }
+  }
+
+  // ---- F1 theme ------------------------------------------------------------------
+
+  const f1On = () => !!(state && state.settings.f1 && state.settings.f1.enabled);
+
+  // The pals stand on the kerb above the track while the theme is on.
+  function setFloorRaise(px) {
+    if (px === floorRaise) return;
+    floorRaise = px;
+    const groundY = window.innerHeight - floorRaise - FOOT_OFFSET;
+    pets.forEach((p) => {
+      const b = p.brain.body;
+      if (b.surface === 'ground' && b.y > groundY) p.brain.placeAt(b.x, groundY, 'ground');
+    });
+  }
+
+  function disposeF1() {
+    if (f1) {
+      f1.dispose();
+      f1 = null;
+    }
+    floorRaise = 0;
+  }
+
+  function syncF1() {
+    if (!engine || !F1 || !F1.createManager) return;
+    if (f1On() && !f1) {
+      try {
+        f1 = F1.createManager({
+          stage,
+          getBounds: () => ({ width: engine.width, height: engine.height }),
+          getSettings: () => state.settings.f1,
+          reducedMotion: () => !!state.settings.reducedMotion || Utils.prefersReducedMotion(),
+          getPointer: () => pointer,
+          // the lead pal watches the car, cheers and reacts to what it does
+          // with the pal hidden there is nobody to cheer or speak
+          getPalX: () => (primary() && !petsHidden() ? primary().brain.body.x : -1e9),
+          onSay: (text) => { if (primary() && !petsHidden()) primary().brain.say(text); },
+          onAct: (name) => { if (primary() && !petsHidden()) primary().brain.special(name); },
+          saveSettings: (patch) => Storage.set({ settings: { f1: patch } }),
+          openOptions: (section) => chrome.runtime.sendMessage({ type: 'open-options', section }),
+        });
+        setFloorRaise(f1.floorRaise);
+      } catch (e) {
+        f1 = null; // no WebGL for the strip: the pals carry on without the theme
+      }
+    } else if (!f1On() && f1) {
+      disposeF1();
+      setFloorRaise(0);
     }
   }
 
@@ -496,7 +554,7 @@
     const x = Utils.clamp(pos.fx * engine.width, 20, engine.width - 20);
     const y = pos.surface === 'air'
       ? Utils.clamp(pos.fy * engine.height, minAirY, engine.height - FOOT_OFFSET)
-      : engine.height - FOOT_OFFSET;
+      : engine.height - floorRaise - FOOT_OFFSET;
     lead.brain.placeAt(x, y, pos.surface);
     if (pos.facing) lead.brain.body.facing = pos.facing;
   }
@@ -552,12 +610,13 @@
     const lead = primary();
     if (!lead) return;
     const settings = state.settings;
-    const bounds = { width: engine.width, height: engine.height };
+    const bounds = { width: engine.width, height: engine.height - floorRaise };
     const chase = ballGame ? ballGame.update(dt, pets) : null;
     const perch = settings.pageInteraction !== false ? perchFinder : null;
     const season = currentSeason();
     if (snow) snow.update(dt, { enabled: season === 'santa' && !christmasOn(), width: bounds.width, height: bounds.height });
     if (xmas) xmas.update(dt);
+    if (f1) f1.update(dt);
     const hidden = petsHidden();
     pets.forEach((p) => {
       p.instance.group.visible = !hidden;
@@ -645,6 +704,7 @@
       xmas.dispose();
       xmas = null;
     }
+    disposeF1();
     if (engine) engine.dispose();
     engine = null;
     host.remove();
@@ -659,6 +719,7 @@
     const seasonChanged = state && next.settings.seasonal !== state.settings.seasonal;
     const countChanged = state && next.settings.petCount !== state.settings.petCount;
     const christmasChanged = state && JSON.stringify(next.settings.christmas) !== JSON.stringify(state.settings.christmas);
+    const f1Changed = state && !!(next.settings.f1 && next.settings.f1.enabled) !== f1On();
     state = next;
 
     if (!willRun && wasRunning) {
@@ -681,6 +742,7 @@
       if (countChanged) rebuildCompanions();
     }
     if (christmasChanged) syncChristmas();
+    if (f1Changed) syncF1();
     if (styleChanged || seasonChanged || christmasChanged) pets.forEach(applyLook);
     pets.forEach((p) => p.instance.setScale(state.settings.scale));
   }

@@ -21,6 +21,7 @@
       <button class="nav-btn" data-section="characters">Characters</button>
       <button class="nav-btn" data-section="accessories">Outfits &amp; style</button>
       <button class="nav-btn" data-section="christmas">Christmas</button>
+      <button class="nav-btn" data-section="f1">F1</button>
       <button class="nav-btn" data-section="custom">Custom models</button>
       <button class="nav-btn" data-section="sites">Site exceptions</button>
     </nav>
@@ -261,6 +262,84 @@
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
+        </div>
+      </section>
+
+      <section class="section hidden" id="section-f1">
+        <h2>F1 theme</h2>
+        <p class="hint">A straight track along the bottom of every page with an F1 car driving left and right. Click the car for a burnout, double-click it for a donut, or drag it along the track and flick it away. The 🏁 button on the page (bottom right) starts races and pit stops. Switch the theme on here or from the Themes tab of the toolbar popup.</p>
+        <div class="row inline">
+          <label>F1 theme <small class="hint">Turns the track and the car on</small></label>
+          <label class="switch"><input type="checkbox" data-f1="enabled" /><span class="slider"></span></label>
+        </div>
+
+        <h3>The car</h3>
+        <div class="row">
+          <label for="f1-livery">Livery</label>
+          <select id="f1-livery" data-f1-select="livery">
+            <option value="ember">Ember (red and yellow)</option>
+            <option value="aurora">Aurora (violet and orange)</option>
+            <option value="papaya">Papaya (orange and blue)</option>
+            <option value="silver">Silver (silver and teal)</option>
+            <option value="forest">Forest (green and yellow)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="f1-number">Race number <small class="hint">1 to 99</small></label>
+          <input type="number" id="f1-number" data-f1-number="number" min="1" max="99" step="1" />
+        </div>
+        <div class="row">
+          <label>Car size <span class="val" data-f1-val="size"></span></label>
+          <input type="range" data-f1-range="size" min="0.6" max="1.8" step="0.05" />
+        </div>
+        <div class="row">
+          <label>Top speed <span class="val" data-f1-val="speed"></span></label>
+          <input type="range" data-f1-range="speed" min="0.5" max="1.6" step="0.05" />
+        </div>
+
+        <h3>Behaviour</h3>
+        <div class="row">
+          <label for="f1-behavior">What the car does</label>
+          <select id="f1-behavior" data-f1-select="behavior">
+            <option value="patrol">Drive from edge to edge</option>
+            <option value="follow">Chase my cursor</option>
+          </select>
+        </div>
+        <div class="row inline">
+          <label>Show my pal <small class="hint">Turn off for just the track and the car, without any pals</small></label>
+          <label class="switch"><input type="checkbox" data-f1="pets" /><span class="slider"></span></label>
+        </div>
+        <div class="row inline">
+          <label>Pal reacts to the car <small class="hint">Cheers as it passes, shouts at burnouts and pit stops</small></label>
+          <label class="switch"><input type="checkbox" data-f1="cheer" /><span class="slider"></span></label>
+        </div>
+
+        <h3>Track</h3>
+        <div class="row">
+          <label for="f1-track">Track style</label>
+          <select id="f1-track" data-f1-select="trackStyle">
+            <option value="classic">Classic (grey asphalt, red and white kerbs)</option>
+            <option value="night">Night (dark, headlights on)</option>
+            <option value="desert">Desert (warm asphalt, sandy kerbs)</option>
+          </select>
+        </div>
+        <div class="row inline">
+          <label>Tyre smoke <small class="hint">Burnouts, donuts and launches</small></label>
+          <label class="switch"><input type="checkbox" data-f1="smoke" /><span class="slider"></span></label>
+        </div>
+        <div class="row inline">
+          <label>Skid marks <small class="hint">Left on the track after a burnout or donut</small></label>
+          <label class="switch"><input type="checkbox" data-f1="skidMarks" /><span class="slider"></span></label>
+        </div>
+
+        <h3>Lap timer</h3>
+        <div class="row inline">
+          <label>Show lap times <small class="hint">The car times itself past the chequered line in the middle</small></label>
+          <label class="switch"><input type="checkbox" data-f1="lapTimer" /><span class="slider"></span></label>
+        </div>
+        <div class="row inline">
+          <label>Best lap <small class="hint" id="f1-best">No lap yet</small></label>
+          <button type="button" class="btn" id="f1-reset-best">Reset best lap</button>
         </div>
       </section>
 

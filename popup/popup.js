@@ -15,6 +15,7 @@
   const THEMES = [
     { id: 'christmas', label: 'Christmas', featured: true, desc: 'Falling snow that piles up, Santa\'s sleigh, a snowman game and a snowplow', season: 'santa', seasonal: 'off', christmas: true, deco: [['🎄', 6, 14], ['🛷', 74, 12], ['⛄', 84, 62], ['🎁', 12, 66], ['❄️', 48, 8], ['❄️', 92, 36], ['❄️', 26, 36]] },
     { id: 'classic', label: 'Classic', desc: 'Just your pal, no theme', season: 'none', seasonal: 'off', christmas: false, deco: [['✨', 12, 14], ['✨', 78, 70]] },
+    { id: 'f1', label: 'F1', desc: 'A track along the bottom with an F1 car to drive, race and pit-stop', season: 'none', seasonal: 'off', christmas: false, f1: true, deco: [['🏎️', 12, 14], ['🏁', 78, 14], ['🏁', 84, 66], ['🏆', 10, 68]] },
     { id: 'snow', label: 'Snow', desc: 'Santa hat and soft snowfall', season: 'santa', seasonal: 'santa', christmas: false, deco: [['❄️', 10, 12], ['❄️', 82, 22], ['❄️', 74, 70]] },
     { id: 'halloween', label: 'Halloween', desc: 'A spooky ghost sheet', season: 'ghost', seasonal: 'ghost', christmas: false, deco: [['🎃', 10, 70], ['🦇', 76, 12], ['🕸️', 8, 10]] },
   ];
@@ -46,6 +47,7 @@
   function activeThemeId() {
     const s = state.settings;
     if (s.christmas && s.christmas.enabled) return 'christmas';
+    if (s.f1 && s.f1.enabled) return 'f1';
     if (s.seasonal === 'santa') return 'snow';
     if (s.seasonal === 'ghost') return 'halloween';
     if (s.seasonal === 'off') return 'classic';
@@ -276,6 +278,7 @@
         theme: theme.id,
         seasonal: theme.seasonal,
         christmas: { enabled: theme.christmas },
+        f1: { enabled: !!theme.f1 },
       },
     }).then(() => toast(`${theme.label} theme applied`));
   }
@@ -341,13 +344,13 @@
       desc.className = 'theme-desc';
       desc.textContent = theme.desc;
       body.append(name, desc);
-      if (theme.christmas) {
+      if (theme.christmas || theme.f1) {
         const custom = document.createElement('button');
         custom.className = 'theme-customize';
         custom.textContent = 'Customize →';
         custom.addEventListener('click', (e) => {
           e.stopPropagation();
-          openOptionsSection('christmas');
+          openOptionsSection(theme.f1 ? 'f1' : 'christmas');
         });
         body.appendChild(custom);
       }
